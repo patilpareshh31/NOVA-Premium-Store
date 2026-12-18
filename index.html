@@ -1,0 +1,379 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="NOVA Premium Fashion Store — Discover premium fashion designed for your everyday confidence.">
+  <meta name="theme-color" content="#111111">
+  <title>NOVA | Premium Fashion Store</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="announcement">
+    NOVA PREMIUM FASHION STORE — STYLE THAT DEFINES YOU
+  </div>
+
+  <header class="header">
+    <a href="#home" class="logo" aria-label="NOVA Home">NOVA<span>.</span></a>
+
+    <nav class="navigation" aria-label="Main navigation">
+      <a href="#home">HOME</a>
+      <a href="#shop">SHOP</a>
+      <a href="#about">ABOUT</a>
+      <a href="#orders">MY ORDERS</a>
+    </nav>
+
+    <div class="header-actions">
+      <button type="button" class="account-btn"
+        onclick="openAuth()" id="account-button">
+        ACCOUNT
+      </button>
+
+      <button type="button" class="bag-btn" onclick="showCart()">
+        BAG (<span id="cart-count">0</span>)
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="hero-content">
+        <p class="eyebrow">NEW COLLECTION 2026</p>
+        <h1>STYLE IS<br>YOUR IDENTITY.</h1>
+        <p>Discover premium fashion designed for your everyday confidence.</p>
+        <a href="#shop" class="primary-btn">EXPLORE COLLECTION</a>
+      </div>
+    </section>
+
+    <section class="shop-section" id="shop">
+      <div class="section-heading">
+        <p class="eyebrow">THE NOVA COLLECTION</p>
+        <h2>SHOP OUR COLLECTION</h2>
+        <p>Discover your next favourite look.</p>
+      </div>
+
+      <div class="shop-controls">
+        <input
+          type="search"
+          id="search-input"
+          placeholder="Search products..."
+          aria-label="Search products">
+
+        <select id="category-filter" aria-label="Filter category">
+          <option value="all">All Categories</option>
+          <option value="men">Men</option>
+          <option value="women">Women</option>
+        </select>
+      </div>
+
+      <div id="product-list" class="product-grid"></div>
+    </section>
+
+    <section class="orders-section" id="orders">
+      <div class="section-heading">
+        <p class="eyebrow">YOUR PURCHASES</p>
+        <h2>MY ORDERS</h2>
+        <p>Your order history is linked to your account.</p>
+      </div>
+
+      <div id="order-list" class="order-list">
+        <p class="empty-orders">Please log in to view your orders.</p>
+      </div>
+    </section>
+
+    <section class="about-section" id="about">
+      <p class="eyebrow">ABOUT NOVA</p>
+      <h2>FASHION THAT FEELS LIKE YOU.</h2>
+      <p>
+        NOVA brings together modern design, timeless essentials
+        and everyday comfort. Our goal is to make premium style
+        accessible and effortless.
+      </p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <a href="#home" class="logo">NOVA<span>.</span></a>
+    <p>© 2026 NOVA Premium Fashion Store. All rights reserved.</p>
+  </footer>
+
+  <!-- CART MODAL -->
+  <div
+    class="modal"
+    id="cart-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="cart-modal-title"
+    aria-hidden="true">
+
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="cart-modal-title">YOUR BAG</h2>
+        <button type="button" class="close-btn"
+          onclick="closeCart()" aria-label="Close cart">×</button>
+      </div>
+
+      <div id="cart-items"></div>
+
+      <div class="cart-total">
+        <strong>Total: ₹<span id="cart-total">0</span></strong>
+      </div>
+
+      <button type="button" class="secondary-btn" onclick="clearCart()">
+        CLEAR BAG
+      </button>
+
+      <button type="button" class="primary-btn full-btn" onclick="checkout()">
+        PROCEED TO CHECKOUT
+      </button>
+    </div>
+  </div>
+
+  <!-- CHECKOUT MODAL -->
+  <div
+    class="modal"
+    id="checkout-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="checkout-modal-title"
+    aria-hidden="true">
+
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="checkout-modal-title">CHECKOUT</h2>
+        <button type="button" class="close-btn"
+          onclick="closeCheckout()" aria-label="Close checkout">×</button>
+      </div>
+
+      <form id="checkout-form">
+        <label for="checkout-name">Full Name</label>
+        <input id="checkout-name" type="text"
+          autocomplete="name" maxlength="100" required>
+
+        <label for="checkout-email">Email Address</label>
+        <input id="checkout-email" type="email"
+          autocomplete="email" readonly required
+          aria-describedby="checkout-email-note">
+
+        <small id="checkout-email-note">
+          Your registered account email is used for this order.
+        </small>
+
+        <label for="checkout-phone">Mobile Number</label>
+        <input id="checkout-phone" type="tel"
+          pattern="[0-9]{10}" maxlength="10"
+          inputmode="numeric"
+          autocomplete="tel"
+          placeholder="10 digit mobile number" required>
+
+        <label for="checkout-address">Delivery Address</label>
+        <textarea id="checkout-address" rows="3"
+          autocomplete="street-address"
+          maxlength="500" required></textarea>
+
+        <p class="checkout-total">
+          Order Total: ₹<span id="checkout-total">0</span>
+        </p>
+
+        <button type="submit" class="primary-btn full-btn"
+          id="place-order-btn">
+          PLACE ORDER
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- PRODUCT DETAILS MODAL -->
+  <div
+    class="modal"
+    id="product-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="detail-name"
+    aria-hidden="true">
+
+    <div class="modal-box product-detail-box">
+      <button type="button" class="close-btn detail-close"
+        onclick="closeProductDetails()" aria-label="Close product details">×</button>
+
+      <img id="detail-image" src="" alt="Product image">
+      <h2 id="detail-name"></h2>
+      <p class="detail-price" id="detail-price"></p>
+      <p id="detail-description"></p>
+
+      <button type="button" class="primary-btn full-btn" id="detail-add-btn">
+        ADD TO BAG
+      </button>
+    </div>
+  </div>
+
+  <!-- CUSTOMER ACCOUNT MODAL -->
+  <div
+    class="modal"
+    id="auth-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="auth-modal-title"
+    aria-hidden="true">
+
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="auth-modal-title">MY NOVA ACCOUNT</h2>
+        <button type="button" class="close-btn"
+          onclick="closeAuth()" aria-label="Close account">×</button>
+      </div>
+
+      <!-- SIGNUP -->
+      <div id="signup-section">
+        <h3>Create Your Account</h3>
+
+        <form id="signup-form">
+          <label for="signup-name">Full Name</label>
+          <input id="signup-name" type="text"
+            autocomplete="name" maxlength="100" required>
+
+          <label for="signup-email">Email Address</label>
+          <input id="signup-email" type="email"
+            autocomplete="email" required>
+
+          <label for="signup-phone">Mobile Number</label>
+          <input id="signup-phone" type="tel"
+            pattern="[0-9]{10}" maxlength="10"
+            inputmode="numeric"
+            autocomplete="tel"
+            placeholder="10 digit mobile number" required>
+
+          <label for="signup-address">Delivery Address</label>
+          <textarea id="signup-address" rows="3"
+            autocomplete="street-address"
+            maxlength="500" required></textarea>
+
+          <label for="signup-password">Password</label>
+          <input id="signup-password" type="password"
+            minlength="6" autocomplete="new-password" required>
+
+          <button type="submit" class="primary-btn full-btn">
+            CREATE ACCOUNT
+          </button>
+        </form>
+
+        <p class="switch-text">
+          Already have an account?
+          <button type="button" class="text-btn" onclick="showLogin()">
+            Login
+          </button>
+        </p>
+      </div>
+
+      <!-- LOGIN -->
+      <div id="login-section" hidden>
+        <h3>Customer Login</h3>
+
+        <form id="login-form">
+          <label for="login-email">Email Address</label>
+          <input id="login-email" type="email"
+            autocomplete="email" required>
+
+          <label for="login-password">Password</label>
+          <input id="login-password" type="password"
+            autocomplete="current-password" required>
+
+          <button type="submit" class="primary-btn full-btn">LOGIN</button>
+        </form>
+
+        <p class="switch-text">
+          <button type="button" id="forgot-password-btn" class="text-btn">
+            Forgot Password?
+          </button>
+        </p>
+
+        <p class="switch-text">
+          New to NOVA?
+          <button type="button" class="text-btn" onclick="showSignup()">
+            Create Account
+          </button>
+        </p>
+      </div>
+
+      <!-- EMAIL VERIFICATION -->
+      <div id="verification-section" hidden>
+        <h3>Verify Your Email</h3>
+
+        <p>A verification link has been sent to:</p>
+        <p id="verification-email"></p>
+
+        <p>
+          Open your inbox and click the verification link.
+          Check your spam folder too.
+        </p>
+
+        <button
+          type="button"
+          id="resend-verification-btn"
+          class="primary-btn full-btn">
+          RESEND VERIFICATION EMAIL
+        </button>
+
+        <button
+          type="button"
+          id="check-verification-btn"
+          class="secondary-btn full-btn">
+          I HAVE VERIFIED MY EMAIL
+        </button>
+
+        <p class="switch-text">
+          <button type="button"
+            id="verification-logout-btn" class="text-btn">
+            LOGOUT
+          </button>
+        </p>
+      </div>
+
+      <!-- GOOGLE LOGIN -->
+      <button type="button" id="google-login-btn" class="google-btn">
+        CONTINUE WITH GOOGLE
+      </button>
+
+      <!-- LOGGED IN PROFILE -->
+      <div id="account-info" hidden>
+        <h3>MY PROFILE</h3>
+
+        <form id="profile-form">
+          <label for="profile-name">Full Name</label>
+          <input id="profile-name" type="text"
+            autocomplete="name" maxlength="100" required>
+
+          <label for="profile-email">Email Address</label>
+          <input id="profile-email" type="email"
+            autocomplete="email" readonly>
+
+          <label for="profile-phone">Mobile Number</label>
+          <input id="profile-phone" type="tel"
+            pattern="[0-9]{10}" maxlength="10"
+            inputmode="numeric" autocomplete="tel" required>
+
+          <label for="profile-address">Delivery Address</label>
+          <textarea id="profile-address" rows="3"
+            autocomplete="street-address"
+            maxlength="500" required></textarea>
+
+          <button type="submit" class="primary-btn full-btn">
+            SAVE PROFILE
+          </button>
+        </form>
+
+        <button type="button" id="logout-btn"
+          class="secondary-btn full-btn">
+          LOGOUT
+        </button>
+      </div>
+
+      <p id="auth-message" class="message" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <script type="module" src="script.js"></script>
+</body>
+</html>
