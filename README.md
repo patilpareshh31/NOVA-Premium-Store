@@ -1,3 +1,7 @@
+## Live Website
+
+[Visit NOVA Premium Store](https://patilpareshh31.github.io/NOVA-Premium-Store/)
+
 NOVA – Premium Fashion Store
 
 A responsive fashion e-commerce website built using HTML, CSS, JavaScript and Firebase.
