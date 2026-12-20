@@ -1,8 +1,8 @@
-## Live Website
+🚀 Featured Projects
 
-[Visit NOVA Premium Store](https://patilpareshh31.github.io/NOVA-Premium-Store/)
+🛍️ NOVA – Premium Fashion Store
 
-NOVA – Premium Fashion Store
+"Visit Live Website" (https://patilpareshh31.github.io/NOVA-Premium-Store/) | "View Source Code" (https://github.com/patilpareshh31/NOVA-Premium-Store)
 
 A responsive fashion e-commerce website built using HTML, CSS, JavaScript and Firebase.
 
@@ -42,6 +42,4 @@ Limitations
 - No admin dashboard
 - Cart is not saved after page reload
 
-Developer
-
-NOVA Premium Fashion Store – Portfolio Project
+Developer: NOVA Premium Fashion Store – Portfolio Project
