@@ -57,7 +57,7 @@ Cloud Firestore| Customer and order data storage
 
 1. Clone the repository:
    
-   git clone https://github.com/patilpareshh31/NOVA-Premium-Store.git
+   "git clone https://github.com/patilpareshh31/NOVA-Premium-Store.git"
 
 2. Open the project folder.
 
@@ -72,6 +72,10 @@ Cloud Firestore| Customer and order data storage
 - Admin dashboard
 - Persistent shopping cart
 - Order management system
+
+🌐 Website Preview
+
+"NOVA Premium Fashion Store" (./nova-homepage.png)
 
 👨‍💻 Developer
 
