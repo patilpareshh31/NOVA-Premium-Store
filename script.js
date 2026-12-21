@@ -121,6 +121,68 @@ function isValidPhone(phone) {
   return /^[0-9]{10}$/.test(String(phone || ""));
 }
 
+// ==================== CART PERSISTENCE ====================
+
+function getCartStorageKey() {
+  return currentUser?.uid
+    ? `nova_cart_${currentUser.uid}`
+    : "nova_cart_guest";
+}
+
+function saveCartToStorage() {
+  try {
+    const savedItems = cart.map(item => ({
+      id: item.id,
+      quantity: item.quantity
+    }));
+
+    localStorage.setItem(
+      getCartStorageKey(),
+      JSON.stringify(savedItems)
+    );
+  } catch (error) {
+    console.error("Unable to save cart:", error);
+  }
+}
+
+function loadCartFromStorage() {
+  try {
+    const savedCart = localStorage.getItem(getCartStorageKey());
+    const parsedCart = savedCart ? JSON.parse(savedCart) : [];
+
+    if (!Array.isArray(parsedCart)) {
+      cart = [];
+      return;
+    }
+
+    cart = parsedCart.map(savedItem => {
+      const product = products.find(
+        item => String(item.id) === String(savedItem.id)
+      );
+
+      const quantity = Number(savedItem.quantity);
+
+      if (
+        !product ||
+        !Number.isInteger(quantity) ||
+        quantity < 1 ||
+        quantity > 99
+      ) {
+        return null;
+      }
+
+      return {
+        ...product,
+        quantity
+      };
+    }).filter(Boolean);
+
+  } catch (error) {
+    console.error("Unable to load cart:", error);
+    cart = [];
+  }
+}
+
 // EMAIL VERIFICATION
 
 function requiresEmailVerification(user) {
@@ -335,6 +397,10 @@ function addToCart(id) {
   const existing = cart.find(item => item.id === id);
 
   if (existing) {
+    if (existing.quantity >= 99) {
+      alert("Maximum quantity reached.");
+      return;
+    }
     existing.quantity++;
   } else {
     cart.push({ ...product, quantity: 1 });
@@ -345,6 +411,8 @@ function addToCart(id) {
 }
 
 function updateCart() {
+  saveCartToStorage();
+
   const count = cart.reduce(
     (sum, item) => sum + item.quantity,
     0
@@ -396,7 +464,7 @@ function changeQuantity(id, amount) {
   const item = cart.find(product => product.id === id);
   if (!item) return;
 
-  item.quantity += amount;
+  item.quantity = Math.min(99, item.quantity + amount);
 
   if (item.quantity <= 0) {
     cart = cart.filter(product => product.id !== id);
@@ -464,7 +532,6 @@ function checkout() {
   getElement("checkout-name").value =
     currentProfile.fullName || "";
 
-  // Checkout email always comes from the signed-in Firebase account.
   getElement("checkout-email").value =
     currentUser.email || "";
 
@@ -543,8 +610,6 @@ async function placeOrder(event) {
     const name = getElement("checkout-name").value.trim();
     const phone = getElement("checkout-phone").value.trim();
     const address = getElement("checkout-address").value.trim();
-
-    // Do not trust the editable checkout email field.
     const email = currentUser.email;
 
     if (!name || !email || !phone || !address) {
@@ -635,7 +700,6 @@ async function loadOrders() {
 
     const snapshot = await getDocs(ordersRef);
 
-    // Ignore results if another account logged in meanwhile.
     if (!currentUser || currentUser.uid !== userId) return;
 
     orders = snapshot.docs.map(document => ({
@@ -1127,6 +1191,10 @@ onAuthStateChanged(auth, async user => {
 
   currentUser = user;
 
+  // Load the correct user-specific or guest cart.
+  loadCartFromStorage();
+  updateCart();
+
   const accountButton = getElement("account-button");
 
   if (!user) {
@@ -1148,7 +1216,6 @@ onAuthStateChanged(auth, async user => {
   try {
     await loadUserProfile();
 
-    // Ignore an old request if the signed-in account changed.
     if (loadVersion !== authLoadVersion) return;
 
     if (getElement("auth-modal").classList.contains("active")) {
@@ -1251,6 +1318,7 @@ Object.assign(window, {
   showCart,
   closeCart,
   checkout,
+  closeCheckout,
   closeAuth,
   openAuth,
   showSignup,
